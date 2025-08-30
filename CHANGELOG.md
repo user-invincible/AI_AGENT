@@ -28,3 +28,19 @@
 -   Corrected the `property_by_city_and_type` tool definition to correctly map the `city` parameter.
 -   Removed unnecessary `console.log` statements to clean up the application's logs.
 -   Updated all documentation files to reflect the latest changes.
+
+### Fixed
+
+-   Resolved issue with tool calls not being properly captured in API responses by updating event processing logic in `agentService.js`
+-   Fixed tool executor return format to return JavaScript objects instead of JSON strings
+-   Updated AgentExecutor configuration to properly capture intermediate steps
+-   Improved event processing to handle correct LangChain streamEvents v2 event types
+-   Added environment variable substitution for HTTP headers in `toolExecutor.js`
+-   Implemented smart parameter unwrapping for nested parameter structures from LangChain events
+-   Enhanced AgentExecutor configuration with `returnIntermediateSteps: true` and `verbose: false`
+
+### Added
+
+-   New `knowledge_tool` for Voiceflow knowledge base integration
+-   Support for environment variables in all HTTP request components (URL, headers, body)
+-   Comprehensive error handling and logging throughout the tool execution pipeline

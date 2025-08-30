@@ -249,5 +249,42 @@
                 }
             }
         }
+    },
+    {
+        "toolId": "efb92e60-1f3b-42a1-b29d-875968",
+        "name": "knowledge_tool",
+        "description": "This tool retrives and returns documents related to user qauery that will be used to format repsone. **ALWAYS** use this tool, if no other tool can be used.",
+        "toolJson":
+        {
+            "url": "https://general-runtime.voiceflow.com/knowledge-base/query",
+            "body":
+            {
+                "question": "${input.query}",
+                "chunkLimit": 5,
+                "synthesis": false
+            },
+            "method": "POST",
+            "headers":
+            {
+                "Accept": "application/json",
+                "Authorization": "${env.VF_API_KEY}"
+            },
+            "parameters":
+            {
+                "type": "object",
+                "required":
+                [
+                    "query"
+                ],
+                "properties":
+                {
+                    "query":
+                    {
+                        "type": "string",
+                        "description": "The query for the knowledge base"
+                    }
+                }
+            }
+        }
     }
 ]

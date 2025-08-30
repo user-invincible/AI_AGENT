@@ -21,7 +21,7 @@ export const executeTool = async (toolDefinition, input) => {
         const toolJson = toolDefinition.toolJson;
         let url = toolJson.url;
         const method = toolJson.method || 'GET';
-        const headers = toolJson.headers || {};
+        let headers = toolJson.headers || {};
         const body = toolJson.body;
 
         // Substitute placeholders in the URL
@@ -31,6 +31,13 @@ export const executeTool = async (toolDefinition, input) => {
                 url = url.replace(placeholder, input[key]);
             }
             url = url.replace(/\$\{env\.(\w+)\}/g, (match, p1) => process.env[p1] || match);
+        }
+
+        // Substitute placeholders in the headers
+        if (headers && typeof headers === 'object') {
+            let headersString = JSON.stringify(headers);
+            headersString = headersString.replace(/\$\{env\.(\w+)\}/g, (match, p1) => process.env[p1] || match);
+            headers = JSON.parse(headersString);
         }
 
         // Substitute placeholders in the body
@@ -69,19 +76,19 @@ export const executeTool = async (toolDefinition, input) => {
             data: response.data,
         });
 
-        return JSON.stringify({
+        return {
             tool_name: toolDefinition.name,
             result: response.data,
-        });
+        };
     } catch (error) {
         logger.error(`Error executing tool: ${toolDefinition.name}`, {
             error: error.message,
             stack: error.stack,
         });
         // Return a structured error response instead of throwing
-        return JSON.stringify({
+        return {
             tool_name: toolDefinition.name,
             error: `Failed to execute tool: ${error.message}`,
-        });
+        };
     }
 };

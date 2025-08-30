@@ -13,3 +13,7 @@
 - [x] Task 11: Implement logging system
 - [x] Task 12: Fix tool execution issues
 - [x] Task 13: Update all documentation
+- [x] Task 14: Fix tool call event processing issues
+- [x] Task 15: Implement parameter formatting fixes
+- [x] Task 16: Add header environment variable support
+- [x] Task 17: Update all documentation files

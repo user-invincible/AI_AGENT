@@ -19,4 +19,12 @@
 ## General
 
 -   **Iterative Refinement**: The process of refactoring the application to use LangChain correctly was an iterative one. It required multiple cycles of coding, testing, and debugging to arrive at a stable and functional solution.
+## Tool Call Event Processing
+
+-   **Event Type Awareness**: LangChain's streamEvents v2 uses different event types than expected. Always verify the actual event types (`on_tool_start`, `on_chat_model_stream`) rather than assuming (`on_tool_call`).
+-   **Data Format Consistency**: Tools must return JavaScript objects, not JSON strings, to properly integrate with LangChain's tool calling mechanism.
+-   **Configuration Importance**: Setting `returnIntermediateSteps: true` and `verbose: false` in AgentExecutor is crucial for proper tool call capture and performance.
 -   **Documentation**: Keeping the documentation up-to-date with the latest changes is crucial for maintaining a clear understanding of the project's architecture and evolution.
+-   **Parameter Parsing**: Tool call parameters may be received as JSON strings and need to be parsed to extract actual values for proper API response formatting.
+-   **Nested Parameter Structure**: Tool call parameters may be wrapped in nested objects (e.g., { input: "{\"searchTerm\":\"Yale\"}" }) and require special unwrapping logic to extract clean parameter objects.
+-   **Header Environment Variable Substitution**: Environment variables in HTTP headers must be explicitly processed, unlike URL and body parameters which are automatically handled.

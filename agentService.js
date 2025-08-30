@@ -73,12 +73,20 @@ export const runAgent = async (agentName, query, previousConversation) => {
                     logger.info(`Executing tool: ${config.name}`, {
                         toolInput
                     });
-                    const toolDefinition = toolsConfig.find(t => t.name === config.name);
-                    const result = await executeTool(toolDefinition, toolInput);
-                    logger.info(`Tool execution result for ${config.name}`, {
-                        result
-                    });
-                    return result;
+                    try {
+                        const toolDefinition = toolsConfig.find(t => t.name === config.name);
+                        const result = await executeTool(toolDefinition, toolInput);
+                        logger.info(`Tool execution result for ${config.name}`, {
+                            result
+                        });
+                        return result;
+                    } catch (error) {
+                        logger.error(`Error executing tool: ${config.name}`, {
+                            error: error.message,
+                            stack: error.stack
+                        });
+                        throw error;
+                    }
                 },
             });
         });
@@ -102,7 +110,8 @@ export const runAgent = async (agentName, query, previousConversation) => {
         const agentExecutor = new AgentExecutor({
             agent,
             tools,
-            verbose: true,
+            verbose: false, // Set to false to avoid excessive logging
+            returnIntermediateSteps: true,
         });
         logger.info('Agent and executor created successfully.');
 
@@ -119,20 +128,86 @@ export const runAgent = async (agentName, query, previousConversation) => {
         const tool_calls = [];
         let final_response = '';
 
+        // Log all events for debugging - this will help us understand the actual event structure
+        logger.info('Processing stream events...');
+        
         for await (const event of eventStream) {
             const eventName = event.event;
-            if (eventName === "on_tool_call") {
+            logger.debug(`Event: ${eventName}`, { event });
+            
+            // Based on LangChain documentation, we need to check for different event types
+            if (eventName === "on_tool_start") {
+                // Capture tool start events which contain tool name and input
+                // Handle nested parameter structure where parameters might be wrapped in an 'input' object
+                let parameters = event.data.input;
+                
+                // Check if parameters is an object with an 'input' property containing a JSON string
+                if (parameters && typeof parameters === 'object' && parameters.input && typeof parameters.input === 'string') {
+                    try {
+                        parameters = JSON.parse(parameters.input);
+                    } catch (parseError) {
+                        // If parsing fails, try the original object
+                        logger.debug('Failed to parse nested input parameters, using original', { parameters });
+                    }
+                }
+                // Handle stringified parameters
+                else if (typeof parameters === 'string') {
+                    try {
+                        parameters = JSON.parse(parameters);
+                    } catch (parseError) {
+                        // If parsing fails, keep the original string
+                        logger.debug('Failed to parse parameters as JSON, keeping as string', { parameters });
+                    }
+                }
+                
                 tool_calls.push({
-                    tool_name: event.data.tool,
-                    parameters: event.data.input,
+                    tool_name: event.name,
+                    parameters: parameters,
                 });
+            } else if (eventName === "on_tool_end") {
+                // Tool end events might contain results, but we primarily want the start events
+                logger.debug('Tool end event received', { event });
             } else if (eventName === "on_chain_end") {
                 if (event.name === 'AgentExecutor') {
                     final_response = event.data.output;
                 }
+            } else if (eventName === "on_chat_model_stream") {
+                // Some tool calls might be embedded in chat model stream events
+                // Check if the chunk contains tool calls
+                const chunk = event.data.chunk;
+                if (chunk && chunk.tool_calls && Array.isArray(chunk.tool_calls)) {
+                    chunk.tool_calls.forEach(toolCall => {
+                        // Parse the args if it's a JSON string
+                        let parameters = toolCall.args;
+                        
+                        // Check if parameters is an object with an 'input' property containing a JSON string
+                        if (parameters && typeof parameters === 'object' && parameters.input && typeof parameters.input === 'string') {
+                            try {
+                                parameters = JSON.parse(parameters.input);
+                            } catch (parseError) {
+                                // If parsing fails, try the original object
+                                logger.debug('Failed to parse nested input parameters in tool call, using original', { parameters });
+                            }
+                        }
+                        // Handle stringified parameters
+                        else if (typeof parameters === 'string') {
+                            try {
+                                parameters = JSON.parse(parameters);
+                            } catch (parseError) {
+                                // If parsing fails, keep the original string
+                                logger.debug('Failed to parse tool call args as JSON, keeping as string', { parameters });
+                            }
+                        }
+                        
+                        tool_calls.push({
+                            tool_name: toolCall.name,
+                            parameters: parameters,
+                        });
+                    });
+                }
             }
         }
-        logger.info('Agent invocation completed.');
+        logger.info('Agent invocation completed.', { tool_calls_count: tool_calls.length });
 
 
         const finalResponse = {
