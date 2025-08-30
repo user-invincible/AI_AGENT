@@ -8,6 +8,9 @@ import {
     executeTool
 } from './toolExecutor.js';
 import {
+    logger
+} from './logger.js';
+import {
     ChatGoogleGenerativeAI
 } from "@langchain/google-genai";
 import {
@@ -24,38 +27,34 @@ import {
     z
 } from "zod";
 
-/**
- * Runs the agent workflow using LangChain
- * @param {string} agentName - The name of the agent to run
- * @param {string} query - The user's query
- * @param {Array} previousConversation - The previous conversation history
- * @returns {Promise<Object>} The final response from the agent
- */
 export const runAgent = async (agentName, query, previousConversation) => {
     if (!previousConversation) {
         previousConversation = [];
     }
 
-    console.log(`Starting runAgent for agent '${agentName}' with query: ${query}`);
+    logger.info(`Starting agent: ${agentName}`, {
+        query
+    });
 
     try {
         // 1. Load agent and tools configuration
-        console.log('Loading agent and tools configuration...');
+        logger.info('Loading agent and tools configuration...');
         const agentConfig = loadAgentConfig();
         const agentData = agentConfig[agentName];
         if (!agentData) {
             throw new Error(`Agent '${agentName}' not found`);
         }
         const toolsConfig = loadAgentToolsConfig(agentName);
-        console.log('Configuration loaded successfully.');
+        logger.info('Configuration loaded successfully.');
 
         // 2. Initialize the LLM
-        console.log('Initializing LLM...');
+        logger.info('Initializing LLM...');
         const llm = new ChatGoogleGenerativeAI({
             apiKey: process.env.GEMINI_API_KEY,
             model: agentData.model,
         });
-        console.log('LLM initialized successfully.');
+        logger.info('LLM initialized successfully.');
+
 
         // 3. Create DynamicStructuredTool instances from tool configurations
         const tools = toolsConfig.map((config) => {
@@ -71,10 +70,15 @@ export const runAgent = async (agentName, query, previousConversation) => {
                 description: config.description,
                 schema,
                 func: async (toolInput) => {
-                    // The toolExecutor expects the full tool definition, not just the name
+                    logger.info(`Executing tool: ${config.name}`, {
+                        toolInput
+                    });
                     const toolDefinition = toolsConfig.find(t => t.name === config.name);
                     const result = await executeTool(toolDefinition, toolInput);
-                    return JSON.stringify(result);
+                    logger.info(`Tool execution result for ${config.name}`, {
+                        result
+                    });
+                    return result;
                 },
             });
         });
@@ -88,7 +92,7 @@ export const runAgent = async (agentName, query, previousConversation) => {
         ]);
 
         // 5. Create the agent and agent executor
-        console.log('Creating LangChain agent and executor...');
+        logger.info('Creating LangChain agent and executor...');
         const agent = await createToolCallingAgent({
             llm,
             tools,
@@ -98,34 +102,55 @@ export const runAgent = async (agentName, query, previousConversation) => {
         const agentExecutor = new AgentExecutor({
             agent,
             tools,
-            verbose: true, // Set to true for detailed logging of the agent's thoughts and actions
+            verbose: true,
         });
-        console.log('Agent and executor created successfully.');
+        logger.info('Agent and executor created successfully.');
 
-        // 6. Invoke the agent
-        console.log('Invoking agent...');
-        const result = await agentExecutor.invoke({
+
+        // 6. Invoke the agent using streamEvents to capture all events
+        logger.info('Invoking agent...');
+        const eventStream = await agentExecutor.streamEvents({
             input: query,
             chat_history: previousConversation,
+        }, {
+            version: 'v2'
         });
-        console.log('Agent invocation completed.');
+
+        const tool_calls = [];
+        let final_response = '';
+
+        for await (const event of eventStream) {
+            const eventName = event.event;
+            if (eventName === "on_tool_call") {
+                tool_calls.push({
+                    tool_name: event.data.tool,
+                    parameters: event.data.input,
+                });
+            } else if (eventName === "on_chain_end") {
+                if (event.name === 'AgentExecutor') {
+                    final_response = event.data.output;
+                }
+            }
+        }
+        logger.info('Agent invocation completed.');
 
 
-        // The 'result' object from AgentExecutor contains the final output in the 'output' property.
-        // We can also extract which tools were called if needed, but for now, we'll just return the response.
         const finalResponse = {
-            final_response: result.output,
-            // Note: Capturing total_tools_called and tool_calls is more complex with AgentExecutor
-            // as it handles the loop internally. For now, we simplify the response.
-            total_tools_called: null, // Or implement a callback handler to count
-            tool_calls: null,
+            final_response,
+            total_tools_called: tool_calls.length,
+            tool_calls,
         };
 
-        console.log(`Agent '${agentName}' execution completed. Formatted response:`, finalResponse);
+        logger.info(`Agent '${agentName}' execution completed`, {
+            finalResponse
+        });
         return finalResponse;
 
     } catch (error) {
-        console.error('Error running agent:', error);
+        logger.error('Error running agent', {
+            error: error.message,
+            stack: error.stack
+        });
         return {
             final_response: `An error occurred while running the agent: ${error.message}`,
             total_tools_called: 0,

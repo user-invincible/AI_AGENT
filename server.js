@@ -1,6 +1,9 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import { runAgent } from './agentService.js';
+import { logger } from './logger.js';
+import fs from 'fs';
+import path from 'path';
 
 dotenv.config();
 
@@ -10,31 +13,39 @@ const PORT = process.env.PORT || 4444;
 app.use(express.json());
 
 app.get('/', (req, res) => {
-  console.log('GET / - Health check endpoint hit');
+  logger.info('Health check endpoint hit');
   res.send('AgentCraft Framework is running!');
 });
 
 app.post('/api/v1/chat', async (req, res) => {
-  console.log('POST /api/v1/chat - Request received');
   const { agent_name, query, previous_conversation } = req.body;
-  console.log(`Request Body - agent_name: ${agent_name}, query: ${query}, previous_conversation:`, previous_conversation);
+  logger.info('Request received for /api/v1/chat', { agent_name, query });
 
   if (!agent_name || !query) {
-    console.log('Validation Error: agent_name and query are required');
+    logger.error('Validation Error', { error: 'agent_name and query are required' });
     return res.status(400).json({ error: 'agent_name and query are required' });
   }
 
   try {
-    console.log(`Running agent '${agent_name}' with query: ${query}`);
     const result = await runAgent(agent_name, query, previous_conversation);
-    console.log(`Agent '${agent_name}' execution completed. Response:`, result);
+    logger.info('Agent execution completed', { result });
     res.json(result);
   } catch (error) {
-    console.error('Error in /api/v1/chat:', error);
+    logger.error('Error in /api/v1/chat', { error: error.message });
     res.status(500).json({ error: error.message });
   }
 });
 
+app.get('/logs', (req, res) => {
+    const logFilePath = path.join(process.cwd(), 'app.log');
+    if (fs.existsSync(logFilePath)) {
+        const logs = fs.readFileSync(logFilePath, 'utf8');
+        res.type('text/plain');
+        res.send(logs);
+    } else {
+        res.status(404).send('Log file not found.');
+    }
+});
+
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
 });
