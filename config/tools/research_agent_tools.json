@@ -1,0 +1,253 @@
+[
+    {
+        "toolId": "5000f604-c5ad-4141-9164-1fc09968ecab",
+        "name": "get_weather",
+        "description": "This tool will get whether in a specific city",
+        "toolJson":
+        {
+            "url": "http://api.worldweatheronline.com/premium/v1/weather.ashx?key=${env.WEATHER_API_KEY}&format=json&q=${input.city}&num_of_days=1",
+            "method": "GET",
+            "headers":
+            {
+                "Accept": "application/json"
+            },
+            "parameters":
+            {
+                "type": "object",
+                "required":
+                [
+                    "city"
+                ],
+                "properties":
+                {
+                    "city":
+                    {
+                        "type": "string",
+                        "description": "name of the city to get weather information"
+                    }
+                }
+            }
+        }
+    },
+    {
+        "toolId": "49a4721e-dbd7-4214-b9f3-be98ac8ee74c",
+        "name": "google_search",
+        "description": "use tool to make a Google search to get any real time information",
+        "toolJson":
+        {
+            "url": "https://serpapi.com/search.json?engine=google&q=${input.query}&api_key=${env.SERPAPI_API_KEY}",
+            "method": "GET",
+            "headers":
+            {
+                "Accept": "application/json"
+            },
+            "parameters":
+            {
+                "type": "object",
+                "required":
+                [
+                    "query"
+                ],
+                "properties":
+                {
+                    "query":
+                    {
+                        "type": "string",
+                        "description": "search down for the google search"
+                    }
+                }
+            }
+        }
+    },
+    {
+        "toolId": "42bfa16d-8cea-4890-8b13-8a4664386735",
+        "name": "property_by_city_and_type",
+        "description": "Use this tool to find properties in a specific city. It returns a list of properties of a given type (PBSA or APARTMENT) in the specified city.",
+        "toolJson":
+        {
+            "url": "https://n8n-g3oe.onrender.com/webhook/get-property-by-city",
+            "body":
+            {
+                "type": "${input.type}",
+                "cityName": "${input.cityName}"
+            },
+            "method": "POST",
+            "headers":
+            {
+                "Accept": "application/json"
+            },
+            "parameters":
+            {
+                "type": "object",
+                "required":
+                [
+                    "city",
+                    "type"
+                ],
+                "properties":
+                {
+                    "city":
+                    {
+                        "type": "string",
+                        "description": "This input takes name of the country user is inquiring about. **MUST** be in small caps."
+                    },
+                    "type":
+                    {
+                        "type": "string",
+                        "description": "This input takes name of the type of the property user is inquiring about type can **ONLY** have one of two values, 'PBSA' OR 'APARTMENT'. When looking in budget use PBSA, and for good budget use APARTMENT. If none is provide, use PBSA by-default"
+                    }
+                }
+            }
+        }
+    },
+    {
+        "toolId": "835c7784-17ae-4606-9991-35161af5e262",
+        "name": "university_living_global_search",
+        "description": "This is a global search tool, that rerurns slugs from search terms for country, city, locality, property and university.\nAlways use this tool when needed to make a search for making any API call.\nIf this tool does not return results with a serach term, where it should have been, try 3 more times with different serach terms are most likely to return the expected response",
+        "toolJson":
+        {
+            "url": "https://n8n-g3oe.onrender.com/webhook/ul-global-search",
+            "body":
+            {
+                "searchTerm": "${input.searchTerm}"
+            },
+            "method": "POST",
+            "headers":
+            {
+                "Accept": "application/json"
+            },
+            "parameters":
+            {
+                "type": "object",
+                "required":
+                [
+                    "searchTerm"
+                ],
+                "properties":
+                {
+                    "searchTerm":
+                    {
+                        "type": "string",
+                        "description": "This input takes search term to look for. ##As this input will be provided a param to API call, Spaces must **ALWAYS** be repalaced with '%20'"
+                    }
+                }
+            }
+        }
+    },
+    {
+        "toolId": "d27c3fe1-4853-4123-9495-c2df0e9f2a33",
+        "name": "book_property",
+        "description": "Use this tool, when user is intrested in a propert and intends to wants to book as property. This tool returns the booking status",
+        "toolJson":
+        {
+            "url": "https://n8n-g3oe.onrender.com/webhook/book-property",
+            "body":
+            {
+                "property_name": "${input.property_name}"
+            },
+            "method": "POST",
+            "headers":
+            {
+                "Accept": "application/json"
+            },
+            "parameters":
+            {
+                "type": "object",
+                "required":
+                [
+                    "property_name"
+                ],
+                "properties":
+                {
+                    "property_name":
+                    {
+                        "type": "string",
+                        "description": "This input takes name of the property user is intrested in and intened to book."
+                    }
+                }
+            }
+        }
+    },
+    {
+        "toolId": "bbf5b420-74e2-4b7d-ac87-8813960c0c26",
+        "name": "property_by_country",
+        "description": "ALWAYS use this this tool, when user wants to look for properties specifica to any countyry, this tool returns list of properties offered by univeristy living for any specific conuntry name",
+        "toolJson":
+        {
+            "url": "https://n8n-g3oe.onrender.com/webhook/get-property-by-country",
+            "body":
+            {
+                "countryName": "${input.countryName}"
+            },
+            "method": "POST",
+            "headers":
+            {
+                "Accept": "application/json"
+            },
+            "parameters":
+            {
+                "type": "object",
+                "required":
+                [
+                    "countryName"
+                ],
+                "properties":
+                {
+                    "countryName":
+                    {
+                        "type": "string",
+                        "description": "This input takes name of the country user is inquiring about. **MUST** be in small caps"
+                    }
+                }
+            }
+        }
+    },
+    {
+        "toolId": "efb92e60-1f3b-42a1-b29d-63845bc20223",
+        "name": "details_of_specific_property",
+        "description": "ALWAYS use this this tool, when need to get more details about any specifc property. this tool returns all details of any given property, using property_slug, country_slug, city_slug",
+        "toolJson":
+        {
+            "url": "https://n8n-g3oe.onrender.com/webhook/get-property-details",
+            "body":
+            {
+                "city_slug": "${input.city_slug}",
+                "country_slug": "${input.country_slug}",
+                "property_slug": "${input.property_slug}"
+            },
+            "method": "POST",
+            "headers":
+            {
+                "Accept": "application/json"
+            },
+            "parameters":
+            {
+                "type": "object",
+                "required":
+                [
+                    "property_slug",
+                    "country_slug",
+                    "city_slug"
+                ],
+                "properties":
+                {
+                    "city_slug":
+                    {
+                        "type": "string",
+                        "description": "This input takes slug of the city to be used in URL. "
+                    },
+                    "country_slug":
+                    {
+                        "type": "string",
+                        "description": "This input takes slug of the country to be used in URL. "
+                    },
+                    "property_slug":
+                    {
+                        "type": "string",
+                        "description": "This input takes slug of the proptery to be used in URL. "
+                    }
+                }
+            }
+        }
+    }
+]
