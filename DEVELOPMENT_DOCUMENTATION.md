@@ -26,8 +26,9 @@ This document provides a comprehensive record of all changes made to the AgentCr
 
 -   Created a `.env` file with configuration variables:
     -   `PORT=4444`: Server port.
-    -   `GEMINI_API_KEY=your_gemini_api_key_here`: Google Gemini API key.
+    -   `GEMINI_API_KEY=your_gemini_api_key_here`: Google Gemini API key (can be comma-separated for multiple keys).
     -   `SERPAPI_API_KEY=your_serpapi_key_here`: SerpAPI key for Google search.
+    -   `DEBUG_MODE=false`: Enable/disable debug logging.
 
 #### 1.3. Directory Structure
 
@@ -141,3 +142,19 @@ The project is currently in a functional state with:
 -   A development server with auto-restart capability.
 
 The LangChain integration is now complete and functional, resolving all previous limitations.
+
+### 7. Recent Improvements
+
+#### 7.1. Multiple API Key Support
+- **Rate Limiting Solution**: Added support for multiple comma-separated API keys in the `GEMINI_API_KEY` environment variable
+- **Random Key Selection**: The system now randomly selects an API key for each request to prevent rate limiting
+- **API Key Logging**: Added logging to show which API key number is being used for debugging purposes
+
+#### 7.2. Improved Logging System
+- **Configurable Debug Mode**: Added `DEBUG_MODE` environment variable to enable/disable detailed logging
+- **Reduced Log Noise**: Only essential logs are shown by default (errors, warnings, and major events)
+- **Enhanced Log Levels**: Added support for warning level logging and improved log filtering
+
+#### 7.3. Performance Optimizations
+- **Reduced Verbose Logging**: Removed unnecessary debug logs from tool execution and agent processing
+- **Optimized Log Output**: Streamlined log messages to show only essential information

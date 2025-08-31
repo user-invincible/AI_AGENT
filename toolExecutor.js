@@ -13,9 +13,7 @@ import {
  * @returns {Promise<Object>} The result of the tool execution
  */
 export const executeTool = async (toolDefinition, input) => {
-    logger.info(`Executing tool: ${toolDefinition.name}`, {
-        input
-    });
+    logger.info(`Executing tool: ${toolDefinition.name}`); // Reduced logging verbosity
 
     try {
         const toolJson = toolDefinition.toolJson;
@@ -58,9 +56,7 @@ export const executeTool = async (toolDefinition, input) => {
 
         logger.info('Making HTTP request', {
             method,
-            url,
-            headers,
-            body: processedBody
+            url // Only log essential info
         });
 
         // Make the HTTP request
@@ -72,8 +68,7 @@ export const executeTool = async (toolDefinition, input) => {
         });
 
         logger.info(`Tool '${toolDefinition.name}' execution completed`, {
-            status: response.status,
-            data: response.data,
+            status: response.status
         });
 
         return {

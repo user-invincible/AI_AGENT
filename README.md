@@ -23,8 +23,9 @@ This project is a lightweight, extensible, and API-driven framework for creating
 3.  **Create a `.env` file:**
     Create a `.env` file in the root of the project and add your API keys:
     ```
-    GEMINI_API_KEY=your_gemini_api_key
+    GEMINI_API_KEY=your_gemini_api_key1,your_gemini_api_key2,your_gemini_api_key3
     SERPAPI_API_KEY=your_serpapi_key
+    DEBUG_MODE=false
     ```
 
 ## Usage

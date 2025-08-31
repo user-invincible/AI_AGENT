@@ -47,10 +47,18 @@ export const runAgent = async (agentName, query, previousConversation) => {
         const toolsConfig = loadAgentToolsConfig(agentName);
         logger.info('Configuration loaded successfully.');
 
-        // 2. Initialize the LLM
+        // 2. Initialize the LLM with random API key selection
         logger.info('Initializing LLM...');
+        // Split API keys by comma and trim whitespace
+        const apiKeys = process.env.GEMINI_API_KEY.split(',').map(key => key.trim()).filter(key => key.length > 0);
+        if (apiKeys.length === 0) {
+            throw new Error('No valid Gemini API keys found in GEMINI_API_KEY environment variable');
+        }
+        // Select random API key
+        const randomIndex = Math.floor(Math.random() * apiKeys.length);
+        const selectedApiKey = apiKeys[randomIndex];
         const llm = new ChatGoogleGenerativeAI({
-            apiKey: process.env.GEMINI_API_KEY,
+            apiKey: selectedApiKey,
             model: agentData.model,
         });
         logger.info('LLM initialized successfully.');
@@ -128,12 +136,12 @@ export const runAgent = async (agentName, query, previousConversation) => {
         const tool_calls = [];
         let final_response = '';
 
-        // Log all events for debugging - this will help us understand the actual event structure
+        // Process stream events
         logger.info('Processing stream events...');
         
         for await (const event of eventStream) {
             const eventName = event.event;
-            logger.debug(`Event: ${eventName}`, { event });
+            // logger.debug(`Event: ${eventName}`, { event }); // Removed verbose logging
             
             // Based on LangChain documentation, we need to check for different event types
             if (eventName === "on_tool_start") {
@@ -147,7 +155,7 @@ export const runAgent = async (agentName, query, previousConversation) => {
                         parameters = JSON.parse(parameters.input);
                     } catch (parseError) {
                         // If parsing fails, try the original object
-                        logger.debug('Failed to parse nested input parameters, using original', { parameters });
+                        // logger.debug('Failed to parse nested input parameters, using original', { parameters }); // Removed verbose logging
                     }
                 }
                 // Handle stringified parameters
@@ -156,7 +164,7 @@ export const runAgent = async (agentName, query, previousConversation) => {
                         parameters = JSON.parse(parameters);
                     } catch (parseError) {
                         // If parsing fails, keep the original string
-                        logger.debug('Failed to parse parameters as JSON, keeping as string', { parameters });
+                        // logger.debug('Failed to parse parameters as JSON, keeping as string', { parameters }); // Removed verbose logging
                     }
                 }
                 
@@ -166,7 +174,7 @@ export const runAgent = async (agentName, query, previousConversation) => {
                 });
             } else if (eventName === "on_tool_end") {
                 // Tool end events might contain results, but we primarily want the start events
-                logger.debug('Tool end event received', { event });
+                // logger.debug('Tool end event received', { event }); // Removed verbose logging
             } else if (eventName === "on_chain_end") {
                 if (event.name === 'AgentExecutor') {
                     final_response = event.data.output;
@@ -186,7 +194,7 @@ export const runAgent = async (agentName, query, previousConversation) => {
                                 parameters = JSON.parse(parameters.input);
                             } catch (parseError) {
                                 // If parsing fails, try the original object
-                                logger.debug('Failed to parse nested input parameters in tool call, using original', { parameters });
+                                // logger.debug('Failed to parse nested input parameters in tool call, using original', { parameters }); // Removed verbose logging
                             }
                         }
                         // Handle stringified parameters
@@ -195,7 +203,7 @@ export const runAgent = async (agentName, query, previousConversation) => {
                                 parameters = JSON.parse(parameters);
                             } catch (parseError) {
                                 // If parsing fails, keep the original string
-                                logger.debug('Failed to parse tool call args as JSON, keeping as string', { parameters });
+                                // logger.debug('Failed to parse tool call args as JSON, keeping as string', { parameters }); // Removed verbose logging
                             }
                         }
                         
