@@ -25,7 +25,6 @@ This project is a lightweight, extensible, and API-driven framework for creating
     ```
     GEMINI_API_KEY=your_gemini_api_key
     SERPAPI_API_KEY=your_serpapi_key
-    VF_API_KEY=your_voiceflow_api_key
     ```
 
 ## Usage

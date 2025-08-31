@@ -27,4 +27,3 @@
 -   **Documentation**: Keeping the documentation up-to-date with the latest changes is crucial for maintaining a clear understanding of the project's architecture and evolution.
 -   **Parameter Parsing**: Tool call parameters may be received as JSON strings and need to be parsed to extract actual values for proper API response formatting.
 -   **Nested Parameter Structure**: Tool call parameters may be wrapped in nested objects (e.g., { input: "{\"searchTerm\":\"Yale\"}" }) and require special unwrapping logic to extract clean parameter objects.
--   **Header Environment Variable Substitution**: Environment variables in HTTP headers must be explicitly processed, unlike URL and body parameters which are automatically handled.

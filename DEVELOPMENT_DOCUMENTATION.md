@@ -81,6 +81,47 @@ This document provides a comprehensive record of all changes made to the AgentCr
 -   Simplified the toolset to focus on core functionality, retaining `google_search` and `property_by_city_and_type`.
 -   Corrected the `property_by_city_and_type` tool definition to ensure proper mapping of input parameters.
 
+### 4. Recent Fixes and Improvements
+
+#### 4.1. Tool Call Event Processing Enhancement
+
+-   **Event Type Handling**: Updated `agentService.js` to properly handle LangChain streamEvents v2 event types (`on_tool_start` and `on_chat_model_stream`) instead of the incorrect `on_tool_call` events.
+-   **AgentExecutor Configuration**: Added `returnIntermediateSteps: true` and set `verbose: false` for optimal performance and tool call capture.
+-   **Parameter Unwrapping**: Implemented smart parameter extraction logic to handle nested parameter structures where parameters were double-wrapped by LangChain's event reporting system.
+-   **Robust Error Handling**: Enhanced error handling with comprehensive logging for debugging tool execution issues.
+
+#### 4.2. Environment Variable Substitution
+
+-   **Header Environment Variables**: Updated `toolExecutor.js` to properly substitute environment variables in HTTP headers (e.g., `${env.VF_API_KEY}` in Authorization headers).
+-   **Comprehensive Placeholder Substitution**: Extended placeholder substitution logic to cover all contexts: URL parameters, request body parameters, and HTTP headers.
+
+#### 4.3. Tool Return Format Standardization
+
+-   **Return Format Consistency**: Modified `toolExecutor.js` to return JavaScript objects instead of JSON strings for better integration with LangChain's tool calling mechanism.
+
+### 5. Issues Resolved
+
+-   **LangChain Integration**: Successfully refactored the `agentService.js` to use LangChain's `createToolCallingAgent` and `AgentExecutor`, resolving previous compatibility issues.
+-   **Tool Parameter Mapping**: Corrected the placeholder substitution logic in `toolExecutor.js` to properly handle all tool input parameters.
+-   **API Response**: Fixed an issue where tool calls were not being included in the final API response by correctly using the `streamEvents` method.
+-   **Logging**: Implemented a new logging system to provide better debugging and tracing capabilities, and added a `/logs` endpoint to view the logs.
+-   **Environment Variable Handling**: Resolved issues with environment variable substitution in HTTP headers for proper tool authentication.
+-   **Parameter Formatting**: Fixed double-wrapped parameter structures to ensure clean, properly formatted API responses.
+
+### 6. Current State
+
+The project is currently in a fully functional state with:
+
+-   A working Express.js server.
+-   Successful and correct integration with LangChain and the Google Gemini API.
+-   A robust tool execution framework managed by LangChain.
+-   Full support for conversation history within the LangChain agent.
+-   Proper error handling and a comprehensive logging system.
+-   A development server with auto-restart capability.
+-   Complete environment variable support across all HTTP request contexts (URL, body, headers).
+-   Proper tool call capture and formatting in API responses.
+
+The LangChain integration is now complete and fully functional with all recent improvements and fixes implemented.
 ### 4. Issues Resolved
 
 -   **LangChain Integration**: Successfully refactored the `agentService.js` to use LangChain's `createToolCallingAgent` and `AgentExecutor`, resolving previous compatibility issues.

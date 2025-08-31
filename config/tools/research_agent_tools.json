@@ -259,9 +259,7 @@
             "url": "https://general-runtime.voiceflow.com/knowledge-base/query",
             "body":
             {
-                "question": "${input.query}",
-                "chunkLimit": 5,
-                "synthesis": false
+                "query": "${input.query}"
             },
             "method": "POST",
             "headers":
